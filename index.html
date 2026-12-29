@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>影渊咒印 · KAGE ABYSS</title>
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Live Title Screen Overlay -->
+      <div id="title-screen" class="overlay visible">
+        <div class="title-panel">
+          <div class="title-badge">ITCH.IO CC0 · NINJA ADVENTURE UNIFIED ART & AUDIO</div>
+          <h1 class="game-logo">影渊咒印</h1>
+          <div class="game-subtitle">KAGE ABYSS · 肉鸽弹幕忍渊</div>
+
+          <div class="char-select" id="char-select"></div>
+
+          <div class="diff-select" id="diff-select"></div>
+
+          <div class="title-actions">
+            <button id="btn-start" class="btn-primary">开始试炼</button>
+            <button id="btn-tut-title" class="btn-secondary">新手引导：开</button>
+            <button id="btn-sound-title" class="btn-secondary">音效：开</button>
+          </div>
+
+          <div class="controls-bar">
+            <span><kbd>WASD</kbd> 移动</span>
+            <span><kbd>鼠标</kbd>/<kbd>方向键</kbd> 射击</span>
+            <span><kbd>Space</kbd>/<kbd>右键</kbd> 影步闪避</span>
+            <span><kbd>F</kbd> 居合弹反</span>
+            <span><kbd>E</kbd> 秘宝技</span>
+            <span><kbd>B</kbd> 忍爆弹</span>
+            <span><kbd>Tab</kbd> 构筑</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Minimal In-Game HUD -->
+      <div id="hud" class="hidden">
+        <div class="hud-top-left">
+          <div class="hearts-row" id="hud-hearts"></div>
+          <div class="resources-row">
+            <div class="res-pill" title="金币">
+              <img src="./assets/items/Coin2.png" class="pixel-img coin-icon" alt="gold" />
+              <span id="hud-coins">0</span>
+            </div>
+            <div class="res-pill" title="忍爆弹 (B)">
+              <img src="./assets/items/Bomb.png" class="pixel-img bomb-icon" alt="bomb" />
+              <span id="hud-bombs">3</span>
+            </div>
+            <div class="res-pill" title="连击倍率">
+              <span class="combo-dot"></span>
+              <span id="hud-combo">x1.0</span>
+            </div>
+          </div>
+          <div class="active-relic-box" id="hud-active">
+            <div class="active-icon-wrap">
+              <img id="hud-active-icon" src="./assets/items/ScrollThunder.png" class="pixel-img" alt="relic" />
+              <div class="active-charge-fill" id="hud-active-fill"></div>
+            </div>
+            <div class="active-meta">
+              <div class="active-name" id="hud-active-name">雷鸣卷轴</div>
+              <div class="active-key"><kbd>E</kbd> <span id="hud-active-charge">4/4</span></div>
+            </div>
+          </div>
+          <div class="dash-bar-wrap">
+            <span class="dash-label">影步</span>
+            <div class="dash-pips" id="hud-dash"></div>
+            <span class="dash-label parry-gap">弹反</span>
+            <div class="parry-pip" id="hud-parry"></div>
+          </div>
+        </div>
+
+        <div class="hud-top-center">
+          <div class="floor-badge" id="hud-floor">第一层 · 幽暗古寺</div>
+          <div class="boss-bar-wrap hidden" id="boss-bar-wrap">
+            <div class="boss-name-row">
+              <img id="boss-face" class="pixel-img boss-face" src="" alt="boss" />
+              <span id="boss-name"></span>
+              <span id="boss-phase" class="boss-phase-tag"></span>
+            </div>
+            <div class="boss-bar-track">
+              <div class="boss-bar-trail" id="boss-bar-trail"></div>
+              <div class="boss-bar-fill" id="boss-bar-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-top-right">
+          <div class="minimap-frame">
+            <canvas id="minimap-canvas" width="144" height="108"></canvas>
+            <div class="room-tag" id="hud-room-tag">起点</div>
+          </div>
+          <div class="minimap-legend">★秘宝 · $商 · †血坛 · ☠首领</div>
+          <div class="mini-actions">
+            <button id="btn-mute" class="icon-btn" title="静音 (M)">♪</button>
+            <button id="btn-pause" class="icon-btn" title="构筑/暂停 (Tab/Esc)">≡</button>
+          </div>
+        </div>
+
+        <!-- Classic RPG / Undertale-style NPC Dialogue Box (zero TODO lists!) -->
+        <div id="rpg-dialogue" class="rpg-dialogue hidden">
+          <div class="dlg-portrait-wrap">
+            <img id="dlg-portrait" class="pixel-img" src="" alt="npc" />
+          </div>
+          <div class="dlg-body">
+            <div class="dlg-header">
+              <span id="dlg-speaker" class="dlg-speaker"></span>
+              <button id="btn-skip-tut" class="dlg-close" title="关闭对话">✕</button>
+            </div>
+            <div id="dlg-text" class="dlg-text"></div>
+            <div id="dlg-hint" class="dlg-hint"></div>
+          </div>
+        </div>
+
+        <!-- Dynamic Item / Synergy Tooltip -->
+        <div id="world-tooltip" class="world-tooltip hidden"></div>
+
+        <!-- Relic Pickup / Synergy Toast Banner -->
+        <div id="toast-banner" class="toast-banner hidden">
+          <img id="toast-icon" class="pixel-img" src="" alt="" />
+          <div class="toast-text">
+            <div id="toast-kicker" class="toast-kicker"></div>
+            <div id="toast-title" class="toast-title"></div>
+            <div id="toast-desc" class="toast-desc"></div>
+          </div>
+        </div>
+
+        <!-- Bottom Collected Relics Strip -->
+        <div class="relic-strip" id="hud-relics"></div>
+      </div>
+
+      <!-- Pause / Build Overview Modal -->
+      <div id="pause-overlay" class="overlay hidden">
+        <div class="modal-panel">
+          <div class="modal-header">
+            <h2>当前构筑 · 影渊卷宗</h2>
+            <button id="btn-resume" class="btn-primary small">继续战斗</button>
+          </div>
+          <div class="stats-grid" id="pause-stats"></div>
+          <div class="synergy-section" id="pause-synergies"></div>
+          <div class="relics-grid" id="pause-relics"></div>
+          <div class="modal-footer">
+            <button id="btn-restart-pause" class="btn-secondary small">重新开始</button>
+            <button id="btn-quit-pause" class="btn-secondary small">返回标题</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- End Screen (Victory / Game Over) -->
+      <div id="end-overlay" class="overlay hidden">
+        <div class="modal-panel end-panel">
+          <div id="end-kicker" class="title-badge"></div>
+          <h2 id="end-title" class="end-title"></h2>
+          <div class="stats-grid" id="end-stats"></div>
+          <div class="relics-grid compact" id="end-relics"></div>
+          <div class="title-actions">
+            <button id="btn-endless" class="btn-primary hidden">踏入无尽渊狱</button>
+            <button id="btn-retry" class="btn-primary">再来一局</button>
+            <button id="btn-end-title" class="btn-secondary">返回标题</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

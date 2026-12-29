@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+
+# Raw downloaded itch.io archives (curated game assets live in public/assets/)
+assets_raw/
+
+# Environment & secrets
+.env
+.env.local
+.env.*
+!.env.example
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
